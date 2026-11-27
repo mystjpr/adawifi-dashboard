@@ -23,7 +23,9 @@ PAKET_VOUCHER = {
     '2 Jam Promo': {'prefix': 'P2D', 'length': 3, 'harga': 3000,   'durasi': '2 Jam',   'badge': 'info'},
     '3 Jam':       {'prefix': '3D',  'length': 4, 'harga': 5000,   'durasi': '3 Jam',   'badge': 'primary'},
     '8 Jam':       {'prefix': '8D',  'length': 4, 'harga': 10000,  'durasi': '8 Jam',   'badge': 'success'},
-    '720 Jam':     {'prefix': '1BD', 'length': 5, 'harga': 200000, 'durasi': '30 Hari', 'badge': 'warning'},
+    '3 Hari':      {'prefix': '3HD', 'length': 4, 'harga': 25000,  'durasi': '3 Hari',  'badge': 'accent'},
+    '7 Hari':      {'prefix': '7HD', 'length': 5, 'harga': 50000,  'durasi': '7 Hari',  'badge': 'secondary'},
+    '720 Jam':     {'prefix': '1BD', 'length': 5, 'harga': 150000, 'durasi': '30 Hari', 'badge': 'warning'},
 }
 
 def get_api_connection():

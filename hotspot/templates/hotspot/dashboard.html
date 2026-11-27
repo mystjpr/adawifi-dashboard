@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AdaWiFi Studio — daisyUI Dashboard</title>
+    <title>AdaWiFi Studio Dashboard</title>
 
     <!-- daisyUI v4 + Tailwind CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
@@ -59,7 +59,6 @@
             </div>
             <div>
                 <div class="font-extrabold text-lg leading-tight tracking-tight">AdaWiFi Studio</div>
-                <div class="text-xs opacity-60">MikroTik CHR • VLAN 50 Hotspot</div>
             </div>
         </div>
 
@@ -77,8 +76,8 @@
 
             <!-- Pengalih Tema daisyUI -->
             <select id="themeSelector" class="select select-bordered select-sm">
-                <option value="corporate">Tema: Terang</option>
                 <option value="dark">Tema: Gelap</option>
+                <option value="corporate">Tema: Terang</option>
                 <option value="night">Tema: Malam</option>
                 <option value="emerald">Tema: Emerald</option>
             </select>
@@ -120,7 +119,6 @@
             </div>
             <div class="stat-title font-semibold">User Online</div>
             <div class="stat-value text-primary text-2xl">{{ active_users|length }}</div>
-            <div class="stat-desc">Perangkat aktif di VLAN 50</div>
         </div>
 
         <div class="stat">
@@ -131,7 +129,6 @@
             </div>
             <div class="stat-title font-semibold">Total Stok Voucher</div>
             <div class="stat-value text-2xl">{{ total_vouchers }}</div>
-            <div class="stat-desc">Tersimpan di User Manager</div>
         </div>
 
         <div class="stat">
@@ -142,7 +139,6 @@
             </div>
             <div class="stat-title font-semibold">Nilai Sisa Stok</div>
             <div class="stat-value text-2xl">Rp {{ total_estimasi|intcomma }}</div>
-            <div class="stat-desc">Voucher belum terpakai</div>
         </div>
 
         <div class="stat">
@@ -151,7 +147,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
-            <div class="stat-title font-semibold">Omzet Terjual</div>
+            <div class="stat-title font-semibold">Voucher Terjual</div>
             <div class="stat-value text-success text-2xl">Rp {{ total_terjual|intcomma }}</div>
             <div class="stat-desc">Aktif dipakai &amp; expired</div>
         </div>
