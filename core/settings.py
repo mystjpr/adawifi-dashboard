@@ -9,31 +9,32 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-$aq(dpl9#+4oq(4nk4l1w*q(*umacuwyw&fmib&n%%1kp6=8s='
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY','django-insecure-$aq(dpl9#+4oq(4nk4l1w*q(*umacuwyw&fmib&n%%1kp6=8s=')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '192.168.138.10']
+ALLOWED_HOSTS = [x.strip() for x in os.getenv('DJANGO_ALLOWED_HOST', '*').split(',') if x.strip()]
 
 CSRF_TRUSTED_ORIGINS = [
-    'http://127.0.0.1:8000',
-    'http://localhost:8000',
-    'http://192.168.138.10:8000',
-    'http://sin18.tunnel.id:3069'
+    x.strip() for x in os.getenv(
+        'CSRF_TRUSTED_ORIGINS',
+        'http://127.0.0.1:8000,http://localhost:8000,http://192.168.138.10:8000'
+    ).split(',') if x.strip()
 ]
-
 
 # Application definition
 
@@ -139,3 +140,9 @@ MAILERS = {
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/login/'
+
+MIKROTIK_HOST = os.getenv('MIKROTIK_HOST', '192.168.138.1')
+MIKROTIK_USER = os.getenv('MIKROTIK_USER', 'django-api')
+MIKROTIK_PASS = os.getenv('MIKROTIK_PASS', '')
+MIKROTIK_PORT = int(os.getenv('MIKROTIK_PORT', 8728))
+HOTSPOT_DNS = os.getenv('HOTSPOT_DNS', 'adawifi.net')
