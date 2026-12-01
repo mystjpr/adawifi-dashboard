@@ -4,22 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AdaWiFi Studio 2 Dashboard</title>
+    <title>AdaWiFi Studio Dashboard</title>
 
     <!-- daisyUI v4 + Tailwind CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .mono { font-family: 'JetBrains Mono', monospace; }
 
-        /* Area Cetak Voucher + QR Code */
+        /* Area Cetak Ticket Stub Voucher (Tanpa QR Code) */
         #print-area { display: none; }
 
         @media print {
-            body { background: #fff !important; color: #000 !important; }
+            body { background: #fff !important; color: #0f172a !important; }
             .no-print { display: none !important; }
             #print-area {
                 display: grid !important;
@@ -30,19 +30,77 @@
             .voucher-ticket {
                 border: 1.5px dashed #64748b;
                 border-radius: 10px;
-                padding: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
+                overflow: hidden;
+                background: #ffffff;
                 page-break-inside: avoid;
                 break-inside: avoid;
+                display: flex;
+                flex-direction: column;
             }
-            .ticket-left { flex: 1; padding-right: 8px; }
-            .ticket-brand { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; color: #475569; }
-            .ticket-code { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 800; color: #0f172a; margin: 3px 0; }
-            .ticket-meta { font-size: 11px; color: #334155; font-weight: 600; }
-            .ticket-url { font-size: 9px; color: #64748b; margin-top: 3px; }
-            .ticket-qr canvas, .ticket-qr img { width: 58px !important; height: 58px !important; }
+            .ticket-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 10px;
+                background: #0f172a;
+                color: #ffffff;
+                font-size: 9px;
+                font-weight: 800;
+                letter-spacing: 0.05em;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .ticket-header.accent-info { background: #0284c7; }
+            .ticket-header.accent-primary { background: #2563eb; }
+            .ticket-header.accent-success { background: #16a34a; }
+            .ticket-header.accent-accent { background: #0d9488; }
+            .ticket-header.accent-secondary { background: #475569; }
+            .ticket-header.accent-warning { background: #d97706; }
+
+            #print-area.print-bw .ticket-header {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border-bottom: 1px solid #334155;
+            }
+
+            .ticket-body {
+                padding: 10px;
+                text-align: center;
+            }
+            .ticket-label {
+                font-size: 8px;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: #64748b;
+                font-weight: 700;
+            }
+            .ticket-code-box {
+                margin: 5px 0 6px;
+                padding: 6px 8px;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                background: #f8fafc;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 18px;
+                font-weight: 800;
+                letter-spacing: 0.12em;
+                color: #0f172a;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            #print-area.print-bw .ticket-code-box {
+                background: #ffffff !important;
+                border: 1.5px solid #0f172a;
+            }
+            .ticket-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 10px 7px;
+                font-size: 8px;
+                color: #475569;
+                font-weight: 600;
+            }
         }
     </style>
 </head>
@@ -59,20 +117,19 @@
             </div>
             <div>
                 <div class="font-extrabold text-lg leading-tight tracking-tight">AdaWiFi Studio</div>
+                <div class="text-[11px] opacity-60 font-medium">Hotspot Voucher &amp; Session Monitor</div>
             </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-            {% if router_online %}
-                <div class="badge badge-success gap-2 py-3 px-3 font-semibold text-xs">
+            <div id="chrStatusBadge" class="badge {% if router_online %}badge-success{% else %}badge-error{% endif %} gap-2 py-3 px-3 font-semibold text-xs">
+                {% if router_online %}
                     <span class="w-2 h-2 rounded-full bg-current animate-ping"></span>
-                    CHR Online • CPU {{ sys_info.cpu }}% • {{ sys_info.uptime }}
-                </div>
-            {% else %}
-                <div class="badge badge-error gap-1.5 py-3 px-3 font-semibold text-xs">
-                    CHR Terputus (192.168.138.1)
-                </div>
-            {% endif %}
+                    <span id="chrStatusText">CHR Online • CPU {{ sys_info.cpu }}% • {{ sys_info.uptime }}</span>
+                {% else %}
+                    <span id="chrStatusText">CHR Terputus (192.168.138.1)</span>
+                {% endif %}
+            </div>
 
             <!-- Pengalih Tema daisyUI -->
             <select id="themeSelector" class="select select-bordered select-sm">
@@ -82,7 +139,7 @@
                 <option value="emerald">Tema: Emerald</option>
             </select>
 
-            <a href="/" class="btn btn-ghost btn-sm btn-square" title="Refresh Data">
+            <a href="{% url 'voucher_dashboard' %}" class="btn btn-ghost btn-sm btn-square" title="Refresh Data">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
@@ -109,7 +166,7 @@
         </div>
     {% endfor %}
 
-    <!-- KPI STATS (daisyUI Stats Component) -->
+    <!-- KPI STATS -->
     <div class="stats stats-vertical lg:stats-horizontal shadow-sm bg-base-100 border border-base-300 w-full">
         <div class="stat">
             <div class="stat-figure text-primary">
@@ -118,7 +175,8 @@
                 </svg>
             </div>
             <div class="stat-title font-semibold">User Online</div>
-            <div class="stat-value text-primary text-2xl">{{ active_users|length }}</div>
+            <div class="stat-value text-primary text-2xl" id="kpiActiveUsers">{{ active_users|length }}</div>
+            <div class="stat-desc">Perangkat aktif di Hotspot</div>
         </div>
 
         <div class="stat">
@@ -127,8 +185,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                 </svg>
             </div>
-            <div class="stat-title font-semibold">Total Stok Voucher</div>
+            <div class="stat-title font-semibold">Total Voucher</div>
             <div class="stat-value text-2xl">{{ total_vouchers }}</div>
+            <div class="stat-desc">{{ total_stock_count }} siap pakai • {{ total_used_count }} terpakai</div>
         </div>
 
         <div class="stat">
@@ -139,64 +198,106 @@
             </div>
             <div class="stat-title font-semibold">Nilai Sisa Stok</div>
             <div class="stat-value text-2xl">Rp {{ total_estimasi|intcomma }}</div>
+            <div class="stat-desc">Voucher belum diaktivasi</div>
         </div>
 
         <div class="stat">
             <div class="stat-figure text-success">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
-            <div class="stat-title font-semibold">Voucher Terjual</div>
-            <div class="stat-value text-success text-2xl">Rp {{ total_terjual|intcomma }}</div>
-            <div class="stat-desc">Aktif dipakai &amp; expired</div>
+            <div class="stat-title font-semibold">Voucher Terpakai</div>
+            <div class="stat-value text-success text-2xl">Rp {{ total_terpakai|intcomma }}</div>
+            <div class="stat-desc space-y-1">
+                <div>{{ usage_percent }}% teraktivasi (aktif &amp; expired)</div>
+                <progress class="progress progress-success w-full h-1.5" value="{{ usage_percent }}" max="100"></progress>
+            </div>
         </div>
     </div>
 
-    <!-- CARD GENERATOR VOUCHER -->
+    <!-- CARD GENERATOR VOUCHER (VISUAL PAKET + AUTO-CHUNKING) -->
     <div class="card bg-base-100 border border-base-300 shadow-sm">
-        <div class="card-body p-5 lg:p-6">
-            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                <h2 class="card-title text-base font-bold">Generate Batch Voucher Baru</h2>
-                <span class="badge badge-ghost text-xs">Auto-Sync RADIUS User Manager</span>
+        <div class="card-body p-5 lg:p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <h2 class="card-title text-base font-bold">Generate Batch Voucher Baru</h2>
+                    <p class="text-xs opacity-60">Pilih paket lalu tentukan jumlah. Generate di atas 100 voucher diproses bertahap otomatis tanpa reload.</p>
+                </div>
+                <span class="badge badge-ghost text-xs font-medium">Auto-Sync RADIUS User Manager</span>
             </div>
 
-            <form method="POST" id="generateForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <form method="POST" id="generateForm" class="space-y-4">
                 {% csrf_token %}
-                <div class="form-control md:col-span-4">
-                    <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Paket Waktu &amp; Harga</span></label>
-                    <select name="paket" class="select select-bordered w-full">
-                        {% for nama, d in paket_list.items %}
-                            <option value="{{ nama }}" {% if nama == selected_paket %}selected{% endif %}>
-                                {{ nama }} — Rp {{ d.harga|intcomma }} ({{ d.prefix }}xxx)
-                            </option>
+                <input type="hidden" name="paket" id="selectedPaketInput" value="{{ selected_paket }}">
+
+                <!-- Pemilih Paket Visual (Kartu Interaktif) -->
+                <div>
+                    <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">1. Pilih Paket Waktu &amp; Harga</span></label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="paketCardGrid">
+                        {% for p in paket_cards %}
+                        <button type="button"
+                                onclick="selectPaketCard('{{ p.name|escapejs }}')"
+                                data-paket-card="{{ p.name }}"
+                                class="paket-card text-left rounded-xl border p-3 transition-all hover:border-primary/70 hover:bg-base-200/60 {% if p.name == selected_paket %}border-primary ring-2 ring-primary/30 bg-primary/5{% else %}border-base-300 bg-base-100{% endif %}">
+                            <div class="flex justify-between items-start gap-1">
+                                <span class="font-extrabold text-sm leading-tight">{{ p.name }}</span>
+                                <span class="badge badge-{{ p.badge }} badge-xs mono">{{ p.prefix }}</span>
+                            </div>
+                            <div class="text-sm font-bold text-primary mt-1.5">Rp {{ p.harga|intcomma }}</div>
+                            <div class="text-[11px] opacity-65 mt-1 flex justify-between">
+                                <span>{{ p.durasi }}</span>
+                                <span>Stok: <strong>{{ p.stock_count }}</strong></span>
+                            </div>
+                        </button>
                         {% endfor %}
-                    </select>
+                    </div>
                 </div>
 
-                <div class="form-control md:col-span-2">
-                    <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Jumlah</span></label>
-                    <input type="number" name="qty" value="12" min="1" max="200" required class="input input-bordered w-full" />
+                <!-- Parameter & Tombol Submit -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div class="form-control md:col-span-4">
+                        <div class="flex justify-between items-center">
+                            <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">2. Jumlah Voucher</span></label>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="setQtyPreset(12)" class="btn btn-ghost btn-xs px-1.5">12</button>
+                                <button type="button" onclick="setQtyPreset(50)" class="btn btn-ghost btn-xs px-1.5">50</button>
+                                <button type="button" onclick="setQtyPreset(100)" class="btn btn-ghost btn-xs px-1.5">100</button>
+                                <button type="button" onclick="setQtyPreset(200)" class="btn btn-ghost btn-xs px-1.5">200</button>
+                                <button type="button" onclick="setQtyPreset(500)" class="btn btn-ghost btn-xs px-1.5">500</button>
+                            </div>
+                        </div>
+                        <input type="number" name="qty" id="qtyInput" value="12" min="1" max="2000" required class="input input-bordered w-full" />
+                    </div>
+
+                    <div class="form-control md:col-span-3">
+                        <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">3. Mode Karakter</span></label>
+                        <select name="char_mode" id="charModeSelect" class="select select-bordered w-full">
+                            <option value="alnum" selected>Huruf + Angka (Anti Bingung)</option>
+                            <option value="num">Angka Saja</option>
+                            <option value="alpha">Huruf Kapital</option>
+                        </select>
+                    </div>
+
+                    <div class="form-control md:col-span-3">
+                        <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">4. Label Batch</span></label>
+                        <input type="text" name="batch_tag" id="batchTagInput" placeholder="Otomatis harian (PREFIX_TGL)" class="input input-bordered w-full" />
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <button type="submit" id="generateBtn" class="btn btn-primary w-full">
+                            + Generate
+                        </button>
+                    </div>
                 </div>
 
-                <div class="form-control md:col-span-2">
-                    <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Karakter</span></label>
-                    <select name="char_mode" class="select select-bordered w-full">
-                        <option value="alnum" selected>Huruf + Angka</option>
-                        <option value="num">Angka Saja</option>
-                        <option value="alpha">Huruf Kapital</option>
-                    </select>
-                </div>
-
-                <div class="form-control md:col-span-2">
-                    <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Label Batch</span></label>
-                    <input type="text" name="batch_tag" placeholder="Otomatis tgl" class="input input-bordered w-full" />
-                </div>
-
-                <div class="md:col-span-2">
-                    <button type="submit" id="generateBtn" class="btn btn-primary w-full">
-                        + Generate
-                    </button>
+                <!-- Progress Bar Auto-Chunking -->
+                <div id="generateProgressWrap" class="hidden rounded-xl bg-base-200 border border-base-300 p-3.5 space-y-2">
+                    <div class="flex justify-between items-center text-xs font-semibold">
+                        <span id="generateProgressText">Menyiapkan pembuatan voucher...</span>
+                        <span id="generateProgressPercent" class="mono text-primary">0%</span>
+                    </div>
+                    <progress id="generateProgressBar" class="progress progress-primary w-full" value="0" max="100"></progress>
                 </div>
             </form>
         </div>
@@ -207,8 +308,9 @@
         <button role="tab" class="tab tab-active font-semibold" onclick="switchTab('tab-vouchers', this)">
             Daftar Voucher ({{ vouchers|length }})
         </button>
-        <button role="tab" class="tab font-semibold" onclick="switchTab('tab-online', this)">
-            User Online ({{ active_users|length }})
+        <button role="tab" class="tab font-semibold gap-1.5" onclick="switchTab('tab-online', this)">
+            <span id="tabOnlinePulse" class="w-2 h-2 rounded-full bg-success {% if active_users %}animate-pulse{% else %}opacity-30{% endif %}"></span>
+            User Online (<span id="tabOnlineCount">{{ active_users|length }}</span>)
         </button>
         <button role="tab" class="tab font-semibold" onclick="switchTab('tab-chart', this)">
             Statistik Paket
@@ -218,42 +320,103 @@
     <!-- TAB 1: DAFTAR VOUCHER -->
     <section id="tab-vouchers" class="tab-panel card bg-base-100 border border-base-300 shadow-sm">
         <div class="card-body p-5 lg:p-6">
-            <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-base-200">
-                <div class="flex flex-wrap items-center gap-2">
-                    <form method="GET" class="flex items-center gap-2">
-                        <select name="batch" class="select select-bordered select-sm" onchange="this.form.submit()">
-                            <option value="">Semua Batch ({{ total_vouchers }})</option>
-                            {% for b in batches %}
-                                <option value="{{ b }}" {% if b == filter_batch %}selected{% endif %}>Batch: {{ b }}</option>
-                            {% endfor %}
+            <div class="flex flex-col gap-3 pb-4 border-b border-base-200">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Filter Batch (Server-side agar sinkron dengan Export & Hapus Batch) -->
+                        <form method="GET" class="flex items-center gap-2">
+                            <input type="hidden" name="paket" value="{{ selected_paket }}">
+                            <select name="batch" class="select select-bordered select-sm" onchange="this.form.submit()">
+                                <option value="">Semua Batch ({{ total_vouchers }})</option>
+                                {% for b in batches %}
+                                    <option value="{{ b }}" {% if b == filter_batch %}selected{% endif %}>Batch: {{ b }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+
+                        <!-- Filter Status -->
+                        <select id="statusFilter" class="select select-bordered select-sm" onchange="applyVoucherFiltersAndSort()">
+                            <option value="all">Semua Status</option>
+                            <option value="running-active">Sedang Dipakai</option>
+                            <option value="waiting">Siap Pakai</option>
+                            <option value="expired">Expired</option>
                         </select>
-                    </form>
-                    <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Cari kode voucher..." class="input input-bordered input-sm w-48 sm:w-60" />
-                </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="prepareAndPrint()" class="btn btn-neutral btn-sm" {% if not vouchers %}disabled{% endif %}>
-                        Cetak Kartu + QR ({{ vouchers|length }})
-                    </button>
+                        <!-- Sort By -->
+                        <select id="sortSelect" class="select select-bordered select-sm" onchange="applyVoucherFiltersAndSort()">
+                            <option value="default">Urutkan: Terbaru</option>
+                            <option value="status-active">Status: Sedang Dipakai Dulu</option>
+                            <option value="status-waiting">Status: Siap Pakai Dulu</option>
+                            <option value="status-expired">Status: Expired Dulu</option>
+                            <option value="batch-asc">Batch (A → Z)</option>
+                            <option value="batch-desc">Batch (Z → A)</option>
+                            <option value="code-asc">Kode Voucher (A → Z)</option>
+                            <option value="code-desc">Kode Voucher (Z → A)</option>
+                            <option value="paket-asc">Paket (A → Z)</option>
+                            <option value="paket-desc">Paket (Z → A)</option>
+                            <option value="harga-asc">Harga (Termurah)</option>
+                            <option value="harga-desc">Harga (Termahal)</option>
+                        </select>
 
-                    <div class="join">
-                        <a href="{% url 'export_vouchers' %}?format=xlsx{% if filter_batch %}&batch={{ filter_batch }}{% endif %}" class="btn btn-success btn-sm join-item text-white">
-                            Excel
-                        </a>
-                        <a href="{% url 'export_vouchers' %}?format=csv{% if filter_batch %}&batch={{ filter_batch }}{% endif %}" class="btn btn-outline btn-success btn-sm join-item">
-                            CSV
-                        </a>
+                        <!-- Pencarian Kode / Paket / Batch -->
+                        <input type="text" id="searchInput" oninput="applyVoucherFiltersAndSort()" placeholder="Cari kode, paket, batch..." class="input input-bordered input-sm w-48 sm:w-56" />
+
+                        <button type="button" id="resetFilterBtn" onclick="resetVoucherFilters()" class="btn btn-ghost btn-sm hidden">
+                            Reset
+                        </button>
                     </div>
 
-                    {% if filter_batch %}
-                    <form id="deleteBatchForm" method="POST" action="{% url 'delete_batch' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="batch_name" value="{{ filter_batch }}">
-                        <button type="button" onclick="confirmDeleteBatch('{{ filter_batch }}')" class="btn btn-error btn-outline btn-sm">
-                            Hapus Batch
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="join">
+                            <select id="printStyleSelect" class="select select-bordered select-sm join-item" title="Gaya Cetak Kartu">
+                                <option value="color">Cetak: Berwarna</option>
+                                <option value="bw">Cetak: Hemat Tinta</option>
+                            </select>
+                            <button type="button" id="printBtn" onclick="prepareAndPrint()" class="btn btn-neutral btn-sm join-item" {% if not vouchers %}disabled{% endif %}>
+                                Cetak Kartu (<span id="printVisibleCount">{{ vouchers|length }}</span>)
+                            </button>
+                        </div>
+
+                        <div class="join">
+                            <a href="{% url 'export_vouchers' %}?format=xlsx{% if filter_batch %}&batch={{ filter_batch }}{% endif %}" class="btn btn-success btn-sm join-item text-white">
+                                Excel
+                            </a>
+                            <a href="{% url 'export_vouchers' %}?format=csv{% if filter_batch %}&batch={{ filter_batch }}{% endif %}" class="btn btn-outline btn-success btn-sm join-item">
+                                CSV
+                            </a>
+                        </div>
+
+                        {% if filter_batch %}
+                        <form id="deleteBatchForm" method="POST" action="{% url 'delete_batch' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="batch_name" value="{{ filter_batch }}">
+                            <button type="button" onclick="confirmDeleteBatch('{{ filter_batch|escapejs }}')" class="btn btn-error btn-outline btn-sm">
+                                Hapus Batch
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Filter Pills Status + Info Jumlah Tampil -->
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-status-pill="all" onclick="setQuickStatus('all')" class="btn btn-xs btn-primary">
+                            Semua (<span id="count-all">{{ vouchers|length }}</span>)
                         </button>
-                    </form>
-                    {% endif %}
+                        <button type="button" data-status-pill="running-active" onclick="setQuickStatus('running-active')" class="btn btn-xs btn-outline btn-success">
+                            Sedang Dipakai (<span id="count-active">0</span>)
+                        </button>
+                        <button type="button" data-status-pill="waiting" onclick="setQuickStatus('waiting')" class="btn btn-xs btn-outline">
+                            Siap Pakai (<span id="count-waiting">0</span>)
+                        </button>
+                        <button type="button" data-status-pill="expired" onclick="setQuickStatus('expired')" class="btn btn-xs btn-outline btn-error">
+                            Expired (<span id="count-expired">0</span>)
+                        </button>
+                    </div>
+                    <span id="visibleCountInfo" class="text-xs opacity-70 font-medium">
+                        Menampilkan {{ vouchers|length }} dari {{ vouchers|length }} voucher
+                    </span>
                 </div>
             </div>
 
@@ -261,22 +424,56 @@
                 <table id="voucherTable" class="table table-zebra w-full">
                     <thead>
                         <tr>
-                            <th>Kode Voucher</th>
-                            <th>Paket</th>
-                            <th>Harga</th>
-                            <th>Status</th>
-                            <th>Batch</th>
+                            <th class="cursor-pointer select-none hover:bg-base-200" onclick="toggleColumnSort('code')">
+                                Kode Voucher <span class="sort-indicator opacity-50 ml-1" data-col="code">↕</span>
+                            </th>
+                            <th class="cursor-pointer select-none hover:bg-base-200" onclick="toggleColumnSort('paket')">
+                                Paket <span class="sort-indicator opacity-50 ml-1" data-col="paket">↕</span>
+                            </th>
+                            <th class="cursor-pointer select-none hover:bg-base-200" onclick="toggleColumnSort('harga')">
+                                Harga <span class="sort-indicator opacity-50 ml-1" data-col="harga">↕</span>
+                            </th>
+                            <th class="cursor-pointer select-none hover:bg-base-200" onclick="toggleColumnSort('status')">
+                                Status <span class="sort-indicator opacity-50 ml-1" data-col="status">↕</span>
+                            </th>
+                            <th class="cursor-pointer select-none hover:bg-base-200" onclick="toggleColumnSort('batch')">
+                                Batch <span class="sort-indicator opacity-50 ml-1" data-col="batch">↕</span>
+                            </th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="voucherTableBody">
                         {% for v in vouchers %}
-                        <tr>
-                            <td class="mono font-bold text-primary text-base">{{ v.code }}</td>
-                            <td><span class="badge badge-outline font-medium">{{ v.paket }}</span></td>
+                        <tr class="voucher-row {% if v.state == 'expired' %}opacity-60{% endif %}"
+                            data-index="{{ forloop.counter0 }}"
+                            data-code="{{ v.code }}"
+                            data-paket="{{ v.paket }}"
+                            data-durasi="{{ v.durasi }}"
+                            data-badge="{{ v.badge }}"
+                            data-harga="{{ v.harga|default:0 }}"
+                            data-harga-fmt="{{ v.harga|intcomma }}"
+                            data-status="{{ v.state }}"
+                            data-batch="{{ v.batch }}">
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <span class="mono font-bold text-primary text-base">{{ v.code }}</span>
+                                    <button type="button"
+                                            onclick="copyVoucherCode('{{ v.code|escapejs }}')"
+                                            class="btn btn-ghost btn-xs btn-square opacity-60 hover:opacity-100"
+                                            title="Salin kode voucher">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-{{ v.badge }} badge-outline font-medium">{{ v.paket }}</span></td>
                             <td class="font-semibold">Rp {{ v.harga|intcomma }}</td>
                             <td>
                                 {% if v.state == 'running-active' %}
-                                    <span class="badge badge-success badge-sm font-semibold">Sedang Dipakai</span>
+                                    <span class="badge badge-success badge-sm font-semibold gap-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current animate-ping"></span>
+                                        Sedang Dipakai
+                                    </span>
                                 {% elif v.state == 'expired' %}
                                     <span class="badge badge-error badge-sm font-semibold">Expired</span>
                                 {% else %}
@@ -286,47 +483,88 @@
                             <td class="mono text-xs opacity-70">{{ v.batch }}</td>
                         </tr>
                         {% empty %}
-                        <tr>
+                        <tr id="emptyServerRow">
                             <td colspan="5" class="text-center py-8 opacity-60">Belum ada voucher di User Manager. Silakan generate batch baru di atas.</td>
                         </tr>
                         {% endfor %}
+                        <tr id="emptyFilterRow" class="hidden">
+                            <td colspan="5" class="text-center py-8 opacity-60">Tidak ada voucher yang sesuai dengan filter status atau pencarian.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </section>
 
-    <!-- TAB 2: USER ONLINE -->
+    <!-- TAB 2: USER ONLINE (REAL-TIME READ-ONLY MONITORING) -->
     <section id="tab-online" class="tab-panel hidden card bg-base-100 border border-base-300 shadow-sm">
-        <div class="card-body p-5 lg:p-6">
-            <h3 class="font-bold text-base mb-3">Perangkat Terhubung di Hotspot (VLAN 50)</h3>
+        <div class="card-body p-5 lg:p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-base-200">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-base">Perangkat Terhubung di Hotspot (VLAN 50)</h3>
+                        <span id="livePollingBadge" class="badge badge-success badge-sm gap-1.5 font-semibold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-current animate-ping"></span>
+                            LIVE
+                        </span>
+                    </div>
+                    <p class="text-xs opacity-60 mt-0.5">
+                        Update terakhir: <span id="onlineLastUpdated" class="mono font-semibold">{{ last_updated }}</span>
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="onlineSearchInput" oninput="renderFilteredOnlineRows()" placeholder="Cari kode, paket, IP, MAC..." class="input input-bordered input-sm w-48 sm:w-56" />
+                    <select id="pollingIntervalSelect" class="select select-bordered select-sm" onchange="updatePollingSchedule()">
+                        <option value="5000" selected>Auto: 5 detik</option>
+                        <option value="10000">Auto: 10 detik</option>
+                        <option value="30000">Auto: 30 detik</option>
+                        <option value="0">Auto: Pause</option>
+                    </select>
+                    <button type="button" onclick="fetchActiveUsersLive(true)" id="manualRefreshOnlineBtn" class="btn btn-outline btn-sm">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
             <div class="overflow-x-auto">
                 <table class="table table-zebra w-full">
                     <thead>
                         <tr>
                             <th>Kode Voucher</th>
+                            <th>Paket</th>
                             <th>IP Address</th>
                             <th>MAC Address</th>
                             <th>Durasi Aktif</th>
-                            <th>Upload / Download</th>
-                            <th class="text-right">Aksi</th>
+                            <th>Sisa Waktu</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="onlineTableBody">
                         {% for u in active_users %}
                         <tr>
                             <td class="mono font-bold text-primary">{{ u.user }}</td>
+                            <td>
+                                {% if u.paket != '-' %}
+                                    <span class="badge badge-{{ u.badge }} badge-outline badge-sm font-medium">{{ u.paket }}</span>
+                                {% else %}
+                                    <span class="opacity-50 text-xs">-</span>
+                                {% endif %}
+                            </td>
                             <td class="mono text-xs">{{ u.address }}</td>
                             <td class="mono text-xs opacity-70">{{ u.mac }}</td>
-                            <td>{{ u.uptime }}</td>
-                            <td class="text-xs font-semibold">{{ u.traffic }}</td>
-                            <td class="text-right">
-                                <form method="POST" action="{% url 'kick_active_user' %}">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="active_id" value="{{ u.id }}">
-                                    <input type="hidden" name="username" value="{{ u.user }}">
-                                    <button type="submit" class="btn btn-error btn-xs">Putus</button>
-                                </form>
+                            <td class="mono text-xs">{{ u.uptime }}</td>
+                            <td>
+                                {% if u.time_left_seconds != None %}
+                                    {% if u.time_left_seconds <= 300 %}
+                                        <span class="badge badge-error badge-sm mono font-semibold">{{ u.time_left }}</span>
+                                    {% elif u.time_left_seconds <= 900 %}
+                                        <span class="badge badge-warning badge-sm mono font-semibold">{{ u.time_left }}</span>
+                                    {% else %}
+                                        <span class="badge badge-success badge-outline badge-sm mono font-semibold">{{ u.time_left }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-ghost badge-sm mono">{{ u.time_left }}</span>
+                                {% endif %}
                             </td>
                         </tr>
                         {% empty %}
@@ -340,36 +578,55 @@
         </div>
     </section>
 
-    <!-- TAB 3: CHART ANALYTICS -->
-    <section id="tab-chart" class="tab-panel hidden card bg-base-100 border border-base-300 shadow-sm">
-        <div class="card-body p-5 lg:p-6">
-            <h3 class="font-bold text-base mb-3">Distribusi Stok Voucher per Paket</h3>
-            <div class="h-80 w-full">
-                <canvas id="paketChart"></canvas>
+    <!-- TAB 3: CHART ANALYTICS (BENTO STOK VS TERPAKAI) -->
+    <section id="tab-chart" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 card bg-base-100 border border-base-300 shadow-sm">
+            <div class="card-body p-5 lg:p-6">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h3 class="font-bold text-base">Perbandingan Stok vs Voucher Terpakai</h3>
+                        <p class="text-xs opacity-60">Memantau paket yang paling cepat habis dan perlu di-generate ulang</p>
+                    </div>
+                </div>
+                <div class="h-80 w-full">
+                    <canvas id="paketChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-5 card bg-base-100 border border-base-300 shadow-sm">
+            <div class="card-body p-5 lg:p-6">
+                <h3 class="font-bold text-base mb-3">Ringkasan Performa per Paket</h3>
+                <div class="space-y-3">
+                    {% for p in paket_cards %}
+                    <div class="rounded-xl border border-base-200 p-3 bg-base-200/30">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="badge badge-{{ p.badge }} badge-sm font-bold">{{ p.name }}</span>
+                                <span class="text-xs opacity-60">Rp {{ p.harga|intcomma }}</span>
+                            </div>
+                            <span class="text-xs font-bold text-success">Rp {{ p.used_rp|intcomma }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs mt-2 opacity-75">
+                            <span>Siap Pakai: <strong>{{ p.stock_count }}</strong></span>
+                            <span>Terpakai: <strong>{{ p.used_count }}</strong> ({{ p.usage_percent }}%)</span>
+                        </div>
+                        <progress class="progress progress-{{ p.badge }} w-full h-1.5 mt-1.5" value="{{ p.usage_percent }}" max="100"></progress>
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </section>
 </main>
 
-<!-- AREA CETAK KARTU + QR CODE -->
-<div id="print-area">
-    {% for v in vouchers %}
-    <div class="voucher-ticket">
-        <div class="ticket-left">
-            <div class="ticket-brand">WIFI VOUCHER • ADAWIFI.NET</div>
-            <div class="ticket-code">{{ v.code }}</div>
-            <div class="ticket-meta">{{ v.durasi }} • Rp {{ v.harga|intcomma }}</div>
-            <div class="ticket-url">Scan QR atau buka adawifi.net</div>
-        </div>
-        <div class="ticket-qr" data-code="{{ v.code }}"></div>
-    </div>
-    {% endfor %}
-</div>
+<!-- AREA CETAK TICKET STUB (DIISI DINAMIS SAAT KLIK CETAK, TANPA QR CODE) -->
+<div id="print-area"></div>
 
 {{ chart_payload|json_script:"chart-data" }}
+{{ active_users|json_script:"initial-active-users" }}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
@@ -391,62 +648,557 @@
         btn.classList.add('tab-active');
     }
 
-    // 3. Pencarian Cepat Tabel Voucher
-    function filterTable() {
-        const q = document.getElementById('searchInput').value.toUpperCase();
-        const rows = document.querySelectorAll('#voucherTable tbody tr');
+    // 3. Pemilih Paket Visual & Simpan Preferensi Form Generate
+    const GEN_PREFS_KEY = 'adawifi-gen-prefs';
+
+    function selectPaketCard(paketName) {
+        document.getElementById('selectedPaketInput').value = paketName;
+        document.querySelectorAll('[data-paket-card]').forEach(card => {
+            const isSelected = card.getAttribute('data-paket-card') === paketName;
+            card.classList.toggle('border-primary', isSelected);
+            card.classList.toggle('ring-2', isSelected);
+            card.classList.toggle('ring-primary/30', isSelected);
+            card.classList.toggle('bg-primary/5', isSelected);
+            card.classList.toggle('border-base-300', !isSelected);
+            card.classList.toggle('bg-base-100', !isSelected);
+        });
+        saveGeneratorPrefs();
+    }
+
+    function setQtyPreset(val) {
+        document.getElementById('qtyInput').value = val;
+        saveGeneratorPrefs();
+    }
+
+    function saveGeneratorPrefs() {
+        const prefs = {
+            paket: document.getElementById('selectedPaketInput').value,
+            qty: document.getElementById('qtyInput').value,
+            char_mode: document.getElementById('charModeSelect').value,
+        };
+        localStorage.setItem(GEN_PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    function restoreGeneratorPrefs() {
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const raw = localStorage.getItem(GEN_PREFS_KEY);
+            if (!raw) return;
+            const prefs = JSON.parse(raw);
+
+            if (!urlParams.get('paket') && prefs.paket) {
+                const targetCard = document.querySelector(`[data-paket-card="${CSS.escape(prefs.paket)}"]`);
+                if (targetCard) selectPaketCard(prefs.paket);
+            }
+            if (prefs.qty) {
+                document.getElementById('qtyInput').value = prefs.qty;
+            }
+            if (prefs.char_mode) {
+                document.getElementById('charModeSelect').value = prefs.char_mode;
+            }
+        } catch (e) {}
+    }
+
+    document.getElementById('qtyInput').addEventListener('change', saveGeneratorPrefs);
+    document.getElementById('charModeSelect').addEventListener('change', saveGeneratorPrefs);
+
+    // 4. Generate Voucher AJAX Auto-Chunking + Progress Bar
+    const generateForm = document.getElementById('generateForm');
+    generateForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const paket = document.getElementById('selectedPaketInput').value;
+        const totalQty = Math.max(1, Math.min(parseInt(document.getElementById('qtyInput').value || '12', 10), 2000));
+        const charMode = document.getElementById('charModeSelect').value;
+        let currentBatchTag = document.getElementById('batchTagInput').value.trim().toUpperCase();
+
+        saveGeneratorPrefs();
+
+        const btn = document.getElementById('generateBtn');
+        const progressWrap = document.getElementById('generateProgressWrap');
+        const progressBar = document.getElementById('generateProgressBar');
+        const progressText = document.getElementById('generateProgressText');
+        const progressPercent = document.getElementById('generateProgressPercent');
+        const csrfToken = generateForm.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading loading-spinner loading-xs"></span> Proses...';
+        progressWrap.classList.remove('hidden');
+        progressBar.max = totalQty;
+        progressBar.value = 0;
+        progressPercent.textContent = '0%';
+        progressText.textContent = `Membuat 0 / ${totalQty} voucher (${paket})...`;
+
+        const chunkSize = 100;
+        let remaining = totalQty;
+        let createdSoFar = 0;
+
+        try {
+            while (remaining > 0) {
+                const chunkQty = Math.min(remaining, chunkSize);
+                const resp = await fetch("{% url 'generate_voucher_chunk' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken,
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        paket: paket,
+                        qty: chunkQty,
+                        char_mode: charMode,
+                        batch_tag: currentBatchTag,
+                    }),
+                });
+
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                    throw new Error(data.error || 'Terjadi kesalahan saat membuat voucher.');
+                }
+
+                currentBatchTag = data.batch_tag;
+                createdSoFar += data.created;
+                remaining -= chunkQty;
+
+                const pct = Math.round((createdSoFar / totalQty) * 100);
+                progressBar.value = createdSoFar;
+                progressPercent.textContent = `${pct}%`;
+                progressText.textContent = `Membuat ${createdSoFar} / ${totalQty} voucher (Batch: ${currentBatchTag})...`;
+            }
+
+            await Swal.fire({
+                icon: 'success',
+                title: 'Voucher Berhasil Dibuat!',
+                text: `${createdSoFar} voucher paket "${paket}" berhasil masuk ke Batch ${currentBatchTag}.`,
+                timer: 1600,
+                showConfirmButton: false,
+            });
+
+            window.location.href = `{% url 'voucher_dashboard' %}?batch=${encodeURIComponent(currentBatchTag)}&paket=${encodeURIComponent(paket)}`;
+        } catch (err) {
+            btn.disabled = false;
+            btn.innerHTML = '+ Generate';
+            const infoPartial = createdSoFar > 0
+                ? ` (${createdSoFar} voucher sudah sempat tersimpan di Batch ${currentBatchTag}).`
+                : '';
+            Swal.fire({
+                icon: 'error',
+                title: 'Proses Terhenti',
+                text: `${err.message}${infoPartial}`,
+            });
+        }
+    });
+
+    // 5. Filter Status, Pencarian & Sort By Tabel Voucher
+    function updateStatusCounts() {
+        const rows = document.querySelectorAll('#voucherTableBody tr.voucher-row');
+        let activeCount = 0;
+        let waitingCount = 0;
+        let expiredCount = 0;
+
         rows.forEach(row => {
-            row.style.display = row.innerText.toUpperCase().includes(q) ? '' : 'none';
+            const st = row.dataset.status;
+            if (st === 'running-active') activeCount++;
+            else if (st === 'expired') expiredCount++;
+            else waitingCount++;
+        });
+
+        document.getElementById('count-all').textContent = rows.length;
+        document.getElementById('count-active').textContent = activeCount;
+        document.getElementById('count-waiting').textContent = waitingCount;
+        document.getElementById('count-expired').textContent = expiredCount;
+    }
+
+    function setQuickStatus(statusValue) {
+        document.getElementById('statusFilter').value = statusValue;
+        applyVoucherFiltersAndSort();
+    }
+
+    function updateQuickStatusPills(selectedStatus) {
+        document.querySelectorAll('[data-status-pill]').forEach(btn => {
+            const pillVal = btn.getAttribute('data-status-pill');
+            if (pillVal === selectedStatus) {
+                btn.classList.remove('btn-outline');
+                if (pillVal === 'all') btn.classList.add('btn-primary');
+                if (pillVal === 'waiting') btn.classList.add('btn-neutral');
+            } else {
+                btn.classList.add('btn-outline');
+                if (pillVal === 'all') btn.classList.remove('btn-primary');
+                if (pillVal === 'waiting') btn.classList.remove('btn-neutral');
+            }
         });
     }
 
-    // 4. Grafik Chart.js
+    function updateSortIndicators(sortMode) {
+        const colMap = {
+            'code-asc': ['code', '↑'],
+            'code-desc': ['code', '↓'],
+            'paket-asc': ['paket', '↑'],
+            'paket-desc': ['paket', '↓'],
+            'harga-asc': ['harga', '↑'],
+            'harga-desc': ['harga', '↓'],
+            'status-active': ['status', '↑'],
+            'status-waiting': ['status', '↓'],
+            'status-expired': ['status', '↓'],
+            'batch-asc': ['batch', '↑'],
+            'batch-desc': ['batch', '↓'],
+        };
+
+        document.querySelectorAll('.sort-indicator').forEach(el => {
+            el.textContent = '↕';
+            el.classList.add('opacity-50');
+            el.classList.remove('text-primary', 'opacity-100');
+        });
+
+        if (colMap[sortMode]) {
+            const [col, arrow] = colMap[sortMode];
+            const activeEl = document.querySelector(`.sort-indicator[data-col="${col}"]`);
+            if (activeEl) {
+                activeEl.textContent = arrow;
+                activeEl.classList.remove('opacity-50');
+                activeEl.classList.add('text-primary', 'opacity-100');
+            }
+        }
+    }
+
+    function toggleColumnSort(column) {
+        const sortSelect = document.getElementById('sortSelect');
+        const current = sortSelect.value;
+        const toggleMap = {
+            code: current === 'code-asc' ? 'code-desc' : 'code-asc',
+            paket: current === 'paket-asc' ? 'paket-desc' : 'paket-asc',
+            harga: current === 'harga-asc' ? 'harga-desc' : 'harga-asc',
+            status: current === 'status-active' ? 'status-waiting' : 'status-active',
+            batch: current === 'batch-asc' ? 'batch-desc' : 'batch-asc',
+        };
+        sortSelect.value = toggleMap[column] || 'default';
+        applyVoucherFiltersAndSort();
+    }
+
+    function applyVoucherFiltersAndSort() {
+        const tbody = document.getElementById('voucherTableBody');
+        const rows = Array.from(tbody.querySelectorAll('tr.voucher-row'));
+        const emptyFilterRow = document.getElementById('emptyFilterRow');
+        const searchQuery = document.getElementById('searchInput').value.trim().toUpperCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        const sortMode = document.getElementById('sortSelect').value;
+
+        updateQuickStatusPills(statusFilter);
+        updateSortIndicators(sortMode);
+
+        const isFiltered = searchQuery !== '' || statusFilter !== 'all' || sortMode !== 'default';
+        document.getElementById('resetFilterBtn').classList.toggle('hidden', !isFiltered);
+
+        const statusRanks = {
+            'status-active': { 'running-active': 0, 'waiting': 1, 'expired': 2 },
+            'status-waiting': { 'waiting': 0, 'running-active': 1, 'expired': 2 },
+            'status-expired': { 'expired': 0, 'running-active': 1, 'waiting': 2 },
+        };
+
+        rows.sort((a, b) => {
+            let cmp = 0;
+            if (sortMode === 'code-asc') {
+                cmp = a.dataset.code.localeCompare(b.dataset.code, 'id', { numeric: true, sensitivity: 'base' });
+            } else if (sortMode === 'code-desc') {
+                cmp = b.dataset.code.localeCompare(a.dataset.code, 'id', { numeric: true, sensitivity: 'base' });
+            } else if (sortMode === 'paket-asc') {
+                cmp = a.dataset.paket.localeCompare(b.dataset.paket, 'id', { numeric: true, sensitivity: 'base' });
+            } else if (sortMode === 'paket-desc') {
+                cmp = b.dataset.paket.localeCompare(a.dataset.paket, 'id', { numeric: true, sensitivity: 'base' });
+            } else if (sortMode === 'harga-asc') {
+                cmp = Number(a.dataset.harga) - Number(b.dataset.harga);
+            } else if (sortMode === 'harga-desc') {
+                cmp = Number(b.dataset.harga) - Number(a.dataset.harga);
+            } else if (sortMode === 'batch-asc') {
+                cmp = a.dataset.batch.localeCompare(b.dataset.batch, 'id', { numeric: true, sensitivity: 'base' });
+            } else if (sortMode === 'batch-desc') {
+                cmp = b.dataset.batch.localeCompare(a.dataset.batch, 'id', { numeric: true, sensitivity: 'base' });
+            } else if (statusRanks[sortMode]) {
+                const rankMap = statusRanks[sortMode];
+                cmp = (rankMap[a.dataset.status] ?? 9) - (rankMap[b.dataset.status] ?? 9);
+            }
+
+            if (cmp === 0) {
+                return Number(a.dataset.index) - Number(b.dataset.index);
+            }
+            return cmp;
+        });
+
+        let visibleCount = 0;
+        rows.forEach(row => {
+            const matchesStatus = statusFilter === 'all' || row.dataset.status === statusFilter;
+            const matchesSearch = searchQuery === '' || row.innerText.toUpperCase().includes(searchQuery);
+            const isVisible = matchesStatus && matchesSearch;
+
+            row.style.display = isVisible ? '' : 'none';
+            if (isVisible) visibleCount++;
+            tbody.appendChild(row);
+        });
+
+        if (emptyFilterRow) {
+            tbody.appendChild(emptyFilterRow);
+            emptyFilterRow.classList.toggle('hidden', rows.length === 0 || visibleCount > 0);
+        }
+
+        document.getElementById('visibleCountInfo').textContent =
+            `Menampilkan ${visibleCount} dari ${rows.length} voucher`;
+        document.getElementById('printVisibleCount').textContent = visibleCount;
+        document.getElementById('printBtn').disabled = visibleCount === 0;
+    }
+
+    function filterTable() {
+        applyVoucherFiltersAndSort();
+    }
+
+    function resetVoucherFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = 'all';
+        document.getElementById('sortSelect').value = 'default';
+        applyVoucherFiltersAndSort();
+    }
+
+    // 6. Salin Kode Voucher (Copy to Clipboard)
+    function copyVoucherCode(code) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: `Kode ${code} disalin`,
+                    showConfirmButton: false,
+                    timer: 1400,
+                });
+            });
+        }
+    }
+
+    // 7. Cetak Kartu Ticket Stub Dinamis (Tanpa QR Code, Mengikuti Filter Tabel)
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function prepareAndPrint() {
+        const visibleRows = Array.from(document.querySelectorAll('#voucherTableBody tr.voucher-row'))
+            .filter(row => row.style.display !== 'none');
+
+        if (visibleRows.length === 0) {
+            Swal.fire({
+                icon: 'info',
+                title: 'Tidak Ada Voucher',
+                text: 'Tidak ada voucher yang tampil untuk dicetak pada filter saat ini.',
+            });
+            return;
+        }
+
+        const printArea = document.getElementById('print-area');
+        const printStyle = document.getElementById('printStyleSelect').value;
+        printArea.className = printStyle === 'bw' ? 'print-bw' : '';
+
+        printArea.innerHTML = visibleRows.map(row => {
+            const code = escapeHtml(row.dataset.code);
+            const durasi = escapeHtml(row.dataset.durasi);
+            const hargaFmt = escapeHtml(row.dataset.hargaFmt);
+            const batch = escapeHtml(row.dataset.batch);
+            const badge = escapeHtml(row.dataset.badge || 'primary');
+
+            return `
+                <div class="voucher-ticket">
+                    <div class="ticket-header accent-${badge}">
+                        <span>ADAWIFI.NET</span>
+                        <span>${durasi} • Rp ${hargaFmt}</span>
+                    </div>
+                    <div class="ticket-body">
+                        <div class="ticket-label">Kode Voucher WiFi</div>
+                        <div class="ticket-code-box">${code}</div>
+                    </div>
+                    <div class="ticket-footer">
+                        <span>Login: adawifi.net</span>
+                        <span>${batch}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        setTimeout(() => window.print(), 100);
+    }
+
+    // 8. Real-Time Monitoring User Online (AJAX Polling)
+    let latestActiveUsers = JSON.parse(document.getElementById('initial-active-users').textContent || '[]');
+    let pollingTimerId = null;
+
+    function getTimeLeftBadgeHtml(user) {
+        const sec = user.time_left_seconds;
+        const label = escapeHtml(user.time_left || '-');
+        if (sec === null || sec === undefined) {
+            return `<span class="badge badge-ghost badge-sm mono">${label}</span>`;
+        }
+        if (sec <= 300) {
+            return `<span class="badge badge-error badge-sm mono font-semibold">${label}</span>`;
+        }
+        if (sec <= 900) {
+            return `<span class="badge badge-warning badge-sm mono font-semibold">${label}</span>`;
+        }
+        return `<span class="badge badge-success badge-outline badge-sm mono font-semibold">${label}</span>`;
+    }
+
+    function renderFilteredOnlineRows() {
+        const tbody = document.getElementById('onlineTableBody');
+        const query = (document.getElementById('onlineSearchInput').value || '').trim().toUpperCase();
+
+        const filtered = latestActiveUsers.filter(u => {
+            if (!query) return true;
+            return (
+                String(u.user || '').toUpperCase().includes(query) ||
+                String(u.paket || '').toUpperCase().includes(query) ||
+                String(u.address || '').toUpperCase().includes(query) ||
+                String(u.mac || '').toUpperCase().includes(query)
+            );
+        });
+
+        if (filtered.length === 0) {
+            const msg = latestActiveUsers.length === 0
+                ? 'Belum ada perangkat yang aktif menggunakan Hotspot.'
+                : 'Tidak ada perangkat aktif yang sesuai dengan pencarian.';
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 opacity-60">${msg}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(u => {
+            const paketBadge = u.paket && u.paket !== '-'
+                ? `<span class="badge badge-${escapeHtml(u.badge || 'ghost')} badge-outline badge-sm font-medium">${escapeHtml(u.paket)}</span>`
+                : `<span class="opacity-50 text-xs">-</span>`;
+
+            return `
+                <tr>
+                    <td class="mono font-bold text-primary">${escapeHtml(u.user)}</td>
+                    <td>${paketBadge}</td>
+                    <td class="mono text-xs">${escapeHtml(u.address)}</td>
+                    <td class="mono text-xs opacity-70">${escapeHtml(u.mac)}</td>
+                    <td class="mono text-xs">${escapeHtml(u.uptime)}</td>
+                    <td>${getTimeLeftBadgeHtml(u)}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function fetchActiveUsersLive(force = false) {
+        if (!force && document.visibilityState !== 'visible') return;
+
+        const refreshBtn = document.getElementById('manualRefreshOnlineBtn');
+        const liveBadge = document.getElementById('livePollingBadge');
+        if (force) refreshBtn.disabled = true;
+
+        try {
+            const resp = await fetch("{% url 'active_users_api' %}", {
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+            const data = await resp.json();
+
+            const chrBadge = document.getElementById('chrStatusBadge');
+            if (data.ok && data.router_online) {
+                latestActiveUsers = data.active_users || [];
+                renderFilteredOnlineRows();
+
+                document.getElementById('kpiActiveUsers').textContent = data.active_count;
+                document.getElementById('tabOnlineCount').textContent = data.active_count;
+                document.getElementById('onlineLastUpdated').textContent = data.updated_at;
+
+                const pulse = document.getElementById('tabOnlinePulse');
+                pulse.classList.toggle('animate-pulse', data.active_count > 0);
+                pulse.classList.toggle('opacity-30', data.active_count === 0);
+
+                chrBadge.className = 'badge badge-success gap-2 py-3 px-3 font-semibold text-xs';
+                chrBadge.innerHTML = `
+                    <span class="w-2 h-2 rounded-full bg-current animate-ping"></span>
+                    <span id="chrStatusText">CHR Online • CPU ${escapeHtml(data.sys_info.cpu)}% • ${escapeHtml(data.sys_info.uptime)}</span>
+                `;
+
+                const intervalMs = parseInt(document.getElementById('pollingIntervalSelect').value, 10);
+                if (intervalMs > 0) {
+                    liveBadge.className = 'badge badge-success badge-sm gap-1.5 font-semibold';
+                    liveBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-current animate-ping"></span> LIVE';
+                }
+            } else {
+                chrBadge.className = 'badge badge-error gap-1.5 py-3 px-3 font-semibold text-xs';
+                chrBadge.innerHTML = '<span id="chrStatusText">CHR Terputus (192.168.138.1)</span>';
+                liveBadge.className = 'badge badge-warning badge-sm font-semibold';
+                liveBadge.textContent = 'Menghubungkan ulang...';
+            }
+        } catch (err) {
+            liveBadge.className = 'badge badge-warning badge-sm font-semibold';
+            liveBadge.textContent = 'Koneksi tertunda';
+        } finally {
+            if (force) refreshBtn.disabled = false;
+        }
+    }
+
+    function updatePollingSchedule() {
+        if (pollingTimerId) {
+            clearInterval(pollingTimerId);
+            pollingTimerId = null;
+        }
+        const intervalMs = parseInt(document.getElementById('pollingIntervalSelect').value, 10);
+        const liveBadge = document.getElementById('livePollingBadge');
+
+        if (intervalMs > 0) {
+            liveBadge.className = 'badge badge-success badge-sm gap-1.5 font-semibold';
+            liveBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-current animate-ping"></span> LIVE';
+            pollingTimerId = setInterval(() => fetchActiveUsersLive(false), intervalMs);
+        } else {
+            liveBadge.className = 'badge badge-ghost badge-sm font-semibold';
+            liveBadge.textContent = 'PAUSED';
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            const intervalMs = parseInt(document.getElementById('pollingIntervalSelect').value, 10);
+            if (intervalMs > 0) fetchActiveUsersLive(false);
+        }
+    });
+
+    // 9. Grafik Chart.js (Stacked Bar: Siap Pakai vs Terpakai)
     const chartData = JSON.parse(document.getElementById('chart-data').textContent);
     new Chart(document.getElementById('paketChart'), {
         type: 'bar',
         data: {
             labels: chartData.labels,
-            datasets: [{
-                label: 'Jumlah Voucher',
-                data: chartData.counts,
-                backgroundColor: ['#38bdf8', '#2563eb', '#64748b', '#16a34a', '#1e293b', '#f59e0b'],
-                borderRadius: 8
-            }]
+            datasets: [
+                {
+                    label: 'Stok Siap Pakai',
+                    data: chartData.stock_counts,
+                    backgroundColor: '#38bdf8',
+                    borderRadius: 6,
+                },
+                {
+                    label: 'Sudah Terpakai',
+                    data: chartData.used_counts,
+                    backgroundColor: '#16a34a',
+                    borderRadius: 6,
+                }
+            ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            plugins: {
+                legend: { position: 'top' }
+            },
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+            }
         }
     });
 
-    // 5. Generate QR Code Auto-Login Saat Cetak
-    let qrRendered = false;
-    function prepareAndPrint() {
-        if (!qrRendered) {
-            document.querySelectorAll('.ticket-qr').forEach(el => {
-                const code = el.getAttribute('data-code');
-                new QRCode(el, {
-                    text: `http://adawifi.net/login?username=${code}&password=${code}`,
-                    width: 64,
-                    height: 64,
-                    correctLevel: QRCode.CorrectLevel.L
-                });
-            });
-            qrRendered = true;
-        }
-        setTimeout(() => window.print(), 250);
-    }
-
-    // 6. Cegah Double-Submit pada Form Generate
-    document.getElementById('generateForm').addEventListener('submit', function () {
-        const btn = document.getElementById('generateBtn');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="loading loading-spinner loading-xs"></span> Proses...';
-    });
-
-    // 7. Konfirmasi Hapus Batch (SweetAlert2)
+    // 10. Konfirmasi Hapus Batch (SweetAlert2)
     function confirmDeleteBatch(batchName) {
         Swal.fire({
             title: 'Hapus Seluruh Batch?',
@@ -462,6 +1214,14 @@
             }
         });
     }
+
+    // Inisialisasi saat halaman siap
+    document.addEventListener('DOMContentLoaded', () => {
+        restoreGeneratorPrefs();
+        updateStatusCounts();
+        applyVoucherFiltersAndSort();
+        updatePollingSchedule();
+    });
 </script>
 </body>
 </html>

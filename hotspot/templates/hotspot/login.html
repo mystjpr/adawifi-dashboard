@@ -6,21 +6,28 @@
     <title>Login Admin — AdaWiFi Studio</title>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image: radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-base-200 flex items-center justify-center p-4">
 
     <div class="card w-full max-w-sm bg-base-100 shadow-xl border border-base-300">
         <div class="card-body p-7">
-            <div class="flex flex-col items-center text-center mb-4">
+            <div class="flex flex-col items-center text-center mb-1">
                 <div class="w-14 h-14 rounded-2xl bg-primary text-primary-content flex items-center justify-center shadow-md mb-3">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
                     </svg>
                 </div>
-                <h1 class="text-xl font-extrabold tracking-tight">MiWiFi Studio</h1>
-                <p class="text-xs opacity-60 mt-1">Masuk untuk mengelola voucher &amp; hotspot</p>
+                <span class="badge badge-primary badge-s font-bold uppercase tracking-wider mb-1.5">Hotspot Voucher Panel</span>
+                <h1 class="text-xl font-extrabold tracking-tight">AdaWiFi Studio</h1>
+                <p class="text-xs opacity-60 mt-1">Masuk untuk mengelola voucher &amp; monitoring hotspot</p>
             </div>
 
             {% if form.errors %}
@@ -29,7 +36,7 @@
                 </div>
             {% endif %}
 
-            <form method="POST" id="loginForm" class="space-y-3">
+            <form method="POST" id="loginForm" class="space-y-2">
                 {% csrf_token %}
                 <div class="form-control">
                     <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Username Admin</span></label>
@@ -38,7 +45,18 @@
 
                 <div class="form-control">
                     <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Password</span></label>
-                    <input type="password" name="password" placeholder="••••••••" required class="input input-bordered w-full" />
+                    <div class="relative">
+                        <input type="password" name="password" id="passwordInput" placeholder="••••••••" required class="input input-bordered w-full pr-10" />
+                        <button type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()" class="btn btn-ghost btn-xs btn-square absolute right-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100" title="Lihat / Sembunyikan Password">
+                            <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <svg id="eyeClosedIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="pt-2">
@@ -51,6 +69,19 @@
     </div>
 
     <script>
+        const savedTheme = localStorage.getItem('adawifi-theme') || 'corporate';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('passwordInput');
+            const eyeOpen = document.getElementById('eyeOpenIcon');
+            const eyeClosed = document.getElementById('eyeClosedIcon');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            eyeOpen.classList.toggle('hidden', isHidden);
+            eyeClosed.classList.toggle('hidden', !isHidden);
+        }
+
         document.getElementById('loginForm').addEventListener('submit', function () {
             const btn = document.getElementById('loginBtn');
             btn.disabled = true;
