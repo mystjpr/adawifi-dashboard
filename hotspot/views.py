@@ -93,22 +93,34 @@ def parse_ros_duration(dur_str):
 def fetch_voucher_records(api, filter_batch=''):
     users_raw = api.get_resource('/user-manager/user').get()
     profiles_raw = api.get_resource('/user-manager/user-profile').get()
-    profile_map = {
-        p.get('user'): {
-            'profile': p.get('profile', '-'),
-            'state': p.get('state', 'waiting')
-        }
-        for p in profiles_raw
+
+    state_priority = {
+        'running-active': 4,
+        'running': 3,
+        'used': 2,
+        'expired': 2,
+        'waiting': 1,
     }
+
+    profile_map = {}
+    for p in profiles_raw:
+        uname = p.get('user')
+        if not uname:
+            continue
+        raw_state = str(p.get('state', 'waiting')).strip().lower().replace(' ', '-')
+        curr_prio = state_priority.get(raw_state, 0)
+        prev = profile_map.get(uname)
+        if not prev or curr_prio >= state_priority.get(prev['state'], 0):
+            profile_map[uname] = {
+                'profile': p.get('profile', '-'),
+                'state': raw_state,
+            }
 
     records = []
     batches = set()
     paket_counts = Counter()
-    paket_stock_counts = Counter()
-    paket_used_counts = Counter()
-    user_paket_map = {}
     total_stok_rp = 0
-    total_terpakai_rp = 0
+    total_terjual_rp = 0
 
     for u in users_raw:
         uname = u.get('name', '')
@@ -118,52 +130,43 @@ def fetch_voucher_records(api, filter_batch=''):
         pstate = p_info['state']
         p_meta = PAKET_VOUCHER.get(pname, {'harga': 0, 'durasi': '-', 'badge': 'secondary'})
 
-        user_paket_map[uname] = pname
         batches.add(ubatch)
         paket_counts[pname] += 1
 
-        is_used = pstate in ('running-active', 'expired')
-        if is_used:
-            paket_used_counts[pname] += 1
-            total_terpakai_rp += p_meta['harga']
+        is_sold = pstate in ('running-active', 'running', 'used', 'expired')
+        if is_sold:
+            total_terjual_rp += p_meta['harga']
         else:
-            paket_stock_counts[pname] += 1
             total_stok_rp += p_meta['harga']
 
-        if not filter_batch or filter_batch == ubatch:
-            if pstate == 'running-active':
-                normalized_state = 'running-active'
-                status_label = 'Sedang Dipakai'
-            elif pstate == 'expired':
-                normalized_state = 'expired'
-                status_label = 'Expired'
-            else:
-                normalized_state = 'waiting'
-                status_label = 'Siap Pakai'
+        if pstate == 'running-active':
+            display_state = 'running-active'
+            status_label = 'Aktif Dipakai'
+        elif pstate == 'running':
+            display_state = 'expired'
+            status_label = 'Terpakai (Habis)'
+        elif pstate in ('used', 'expired'):
+            display_state = 'expired'
+            status_label = 'Expired'
+        else:
+            display_state = 'waiting'
+            status_label = 'Siap Pakai'
 
+        if not filter_batch or filter_batch == ubatch:
             records.append({
                 'id': u.get('id'),
                 'code': uname,
                 'paket': pname,
-                'state': normalized_state,
+                'state': display_state,
                 'status_label': status_label,
-                'is_used': is_used,
+                'is_sold': is_sold,
                 'batch': ubatch,
                 'harga': p_meta['harga'],
                 'durasi': p_meta['durasi'],
                 'badge': p_meta['badge'],
             })
 
-    return (
-        records,
-        batches,
-        paket_counts,
-        paket_stock_counts,
-        paket_used_counts,
-        user_paket_map,
-        total_stok_rp,
-        total_terpakai_rp,
-    )
+    return records, batches, paket_counts, total_stok_rp, total_terjual_rp
 
 
 def fetch_active_users(api, user_paket_map=None):
