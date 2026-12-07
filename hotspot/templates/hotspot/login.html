@@ -19,15 +19,15 @@
 
     <div class="card w-full max-w-sm bg-base-100 shadow-xl border border-base-300">
         <div class="card-body p-7">
-            <div class="flex flex-col items-center text-center mb-1">
+            <div class="flex flex-col items-center text-center mb-4">
                 <div class="w-14 h-14 rounded-2xl bg-primary text-primary-content flex items-center justify-center shadow-md mb-3">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
                     </svg>
                 </div>
-                <span class="badge badge-primary badge-s font-bold uppercase tracking-wider mb-1.5">Hotspot Voucher Panel</span>
+                <span class="badge badge-primary badge-outline badge-xs font-bold uppercase tracking-wider mb-1.5">Central Multi-Site Panel</span>
                 <h1 class="text-xl font-extrabold tracking-tight">AdaWiFi Studio</h1>
-                <p class="text-xs opacity-60 mt-1">Masuk untuk mengelola voucher &amp; monitoring hotspot</p>
+                <p class="text-xs opacity-60 mt-1">Masuk untuk mengelola seluruh site &amp; voucher hotspot</p>
             </div>
 
             {% if form.errors %}
@@ -36,7 +36,7 @@
                 </div>
             {% endif %}
 
-            <form method="POST" id="loginForm" class="space-y-2">
+            <form method="POST" id="loginForm" class="space-y-3">
                 {% csrf_token %}
                 <div class="form-control">
                     <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Username Admin</span></label>
@@ -47,7 +47,7 @@
                     <label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-70">Password</span></label>
                     <div class="relative">
                         <input type="password" name="password" id="passwordInput" placeholder="••••••••" required class="input input-bordered w-full pr-10" />
-                        <button type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()" class="btn btn-ghost btn-xs btn-square absolute right-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100" title="Lihat / Sembunyikan Password">
+                        <button type="button" onclick="togglePasswordVisibility()" class="btn btn-ghost btn-xs btn-square absolute right-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100" title="Lihat / Sembunyikan Password">
                             <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />

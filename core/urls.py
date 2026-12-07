@@ -10,6 +10,7 @@ urlpatterns = [
     path('', views.voucher_dashboard, name='voucher_dashboard'),
     path('api/generate-chunk/', views.generate_voucher_chunk, name='generate_voucher_chunk'),
     path('api/active-users/', views.active_users_api, name='active_users_api'),
+    path('seed-demo/', views.seed_demo_data, name='seed_demo_data'),
     path('export/', views.export_vouchers, name='export_vouchers'),
     path('delete-batch/', views.delete_batch, name='delete_batch'),
 ]

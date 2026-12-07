@@ -137,10 +137,11 @@ MAILERS = {
 }
 
 # Pengaturan Login Admin
-LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/'
-LOGOUT_REDIRECT_URL = '/login/'
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'voucher_dashboard'
+LOGOUT_REDIRECT_URL = 'login'
 
+MIKROTIK_SIMULATION_MODE = True
 MIKROTIK_HOST = os.getenv('MIKROTIK_HOST', '192.168.138.1')
 MIKROTIK_USER = os.getenv('MIKROTIK_USER', 'django-api')
 MIKROTIK_PASS = os.getenv('MIKROTIK_PASS', '')
