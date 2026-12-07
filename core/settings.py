@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,18 +23,17 @@ load_dotenv(BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY','django-insecure-$aq(dpl9#+4oq(4nk4l1w*q(*umacuwyw&fmib&n%%1kp6=8s=')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY','django-insecure-$aq(dpl9#+4oq(4nk4l1w*q(*umacuwyw&fmib&n%%1kp6=8s=')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DJANGO_DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = [x.strip() for x in os.getenv('DJANGO_ALLOWED_HOST', '*').split(',') if x.strip()]
+ALLOWED_HOSTS = [
+    h.strip() for h in os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()
+]
 
 CSRF_TRUSTED_ORIGINS = [
-    x.strip() for x in os.getenv(
-        'CSRF_TRUSTED_ORIGINS',
-        'http://127.0.0.1:8000,http://localhost:8000,http://192.168.138.10:8000'
-    ).split(',') if x.strip()
+    o.strip() for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()
 ]
 
 # Application definition
@@ -82,12 +82,23 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=300,
+            ssl_require=True,
+        )
     }
-}
+    DATABASES['default']['CONN_HEALTH_CHECKS'] = True
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -114,7 +125,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Jakarta'
 
 USE_I18N = True
 
@@ -125,6 +136,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
@@ -141,9 +153,4 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'voucher_dashboard'
 LOGOUT_REDIRECT_URL = 'login'
 
-MIKROTIK_SIMULATION_MODE = True
-MIKROTIK_HOST = os.getenv('MIKROTIK_HOST', '192.168.138.1')
-MIKROTIK_USER = os.getenv('MIKROTIK_USER', 'django-api')
-MIKROTIK_PASS = os.getenv('MIKROTIK_PASS', '')
-MIKROTIK_PORT = int(os.getenv('MIKROTIK_PORT', 8728))
-HOTSPOT_DNS = os.getenv('HOTSPOT_DNS', 'adawifi.net')
+MIKROTIK_SIMULATION_MODE = os.environ.get('MIKROTIK_SIMULATION_MODE', 'True').lower() == 'true'
